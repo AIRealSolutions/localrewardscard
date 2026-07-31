@@ -129,7 +129,7 @@ export default function WolfGame() {
           <Card className="shadow-lg">
             <CardHeader>
               <CardTitle className="text-3xl">🏌️ 3-Man Wolf</CardTitle>
-              <CardDescription>Enter player names to begin</CardDescription>
+              <CardDescription>Glen Dornach, SC</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {players.map((player) => (
