@@ -17,6 +17,9 @@ import BusinessDirectory from "./pages/BusinessDirectory";
 import Onboarding from "./pages/Onboarding";
 import ForBusinesses from "./pages/ForBusinesses";
 
+// Games
+import WolfGame from "./pages/WolfGame";
+
 // Consumer pages
 import ConsumerDashboard from "./pages/consumer/Dashboard";
 import ConsumerCard from "./pages/consumer/LoyaltyCard";
@@ -74,6 +77,9 @@ function Router() {
 
       {/* Public business info page */}
       <Route path="/for-businesses" component={ForBusinesses} />
+
+      {/* Games */}
+      <Route path="/wolf" component={WolfGame} />
 
       {/* Consumer — only accessible to consumers */}
       <Route path="/dashboard">
