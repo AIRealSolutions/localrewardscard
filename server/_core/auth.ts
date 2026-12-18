@@ -2,7 +2,7 @@ import type { Request } from "express";
 import type { Member, Merchant } from "../../drizzle/schema.js";
 import * as db from "../db.js";
 import { ENV } from "./env.js";
-import { supabaseAdmin } from "./supabaseAdmin.js";
+import { getSupabaseAdmin } from "./supabaseAdmin.js";
 
 export type AuthenticatedUser = {
   authId: string;
@@ -25,7 +25,7 @@ export async function authenticateRequest(req: Request): Promise<AuthenticatedUs
   const token = getBearerToken(req);
   if (!token) throw new Error("Missing session token");
 
-  const { data, error } = await supabaseAdmin.auth.getUser(token);
+  const { data, error } = await getSupabaseAdmin().auth.getUser(token);
   if (error || !data.user) throw new Error("Invalid or expired session");
 
   const authId = data.user.id;
