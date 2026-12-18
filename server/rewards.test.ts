@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { appRouter } from "./routers";
-import type { TrpcContext } from "./_core/context";
-import type { AuthenticatedUser } from "./_core/auth";
+import { appRouter } from "./routers.js";
+import type { TrpcContext } from "./_core/context.js";
+import type { AuthenticatedUser } from "./_core/auth.js";
 
 // ─── Mock DB ──────────────────────────────────────────────────────────────────
 vi.mock("./db", () => ({
@@ -14,7 +14,7 @@ vi.mock("./db", () => ({
   getPlatformStats: vi.fn(),
 }));
 
-import * as db from "./db";
+import * as db from "./db.js";
 
 // ─── Context Factories ────────────────────────────────────────────────────────
 const mockMerchant = {

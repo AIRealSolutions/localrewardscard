@@ -1,5 +1,5 @@
 import type { CreateExpressContextOptions } from "@trpc/server/adapters/express";
-import { authenticateRequest, type AuthenticatedUser } from "./auth";
+import { authenticateRequest, type AuthenticatedUser } from "./auth.js";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];

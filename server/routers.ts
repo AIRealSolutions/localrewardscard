@@ -1,9 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import type { AuthenticatedUser } from "./_core/auth";
-import { systemRouter } from "./_core/systemRouter";
-import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc";
-import * as db from "./db";
+import type { AuthenticatedUser } from "./_core/auth.js";
+import { systemRouter } from "./_core/systemRouter.js";
+import { adminProcedure, protectedProcedure, publicProcedure, router } from "./_core/trpc.js";
+import * as db from "./db.js";
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 const authRouter = router({

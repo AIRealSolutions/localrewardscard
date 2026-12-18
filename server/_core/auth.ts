@@ -1,8 +1,8 @@
 import type { Request } from "express";
-import type { Member, Merchant } from "../../drizzle/schema";
-import * as db from "../db";
-import { ENV } from "./env";
-import { supabaseAdmin } from "./supabaseAdmin";
+import type { Member, Merchant } from "../../drizzle/schema.js";
+import * as db from "../db.js";
+import { ENV } from "./env.js";
+import { supabaseAdmin } from "./supabaseAdmin.js";
 
 export type AuthenticatedUser = {
   authId: string;
