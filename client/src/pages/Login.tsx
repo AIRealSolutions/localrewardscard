@@ -3,11 +3,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { supabase } from "@/lib/supabase";
-import { Star, ArrowRight, Mail, ExternalLink } from "lucide-react";
+import { Star, ArrowRight, Mail } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-
-const MAGICFISHBOWL_JOIN_URL = "https://magicfishbowl.com/join";
 
 export default function Login() {
   useDocumentTitle("Sign In | Local Rewards");
@@ -15,11 +13,31 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [magicLinkSent, setMagicLinkSent] = useState(false);
+  const [mode, setMode] = useState<"signin" | "signup">(
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("mode") === "signup" ? "signup" : "signin",
+  );
+  const isSignup = mode === "signup";
 
   const handlePasswordAuth = async () => {
     if (!email.trim() || !password) return;
     setSubmitting(true);
     try {
+      if (isSignup) {
+        if (password.length < 8) throw new Error("Use at least 8 characters for your password.");
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: `${window.location.origin}/onboarding` },
+        });
+        if (error) throw error;
+        if (!data.session) {
+          // Email confirmation is on: the user finishes from the link we sent.
+          setMagicLinkSent(true);
+          return;
+        }
+        window.location.href = "/onboarding";
+        return;
+      }
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
       window.location.href = "/";
@@ -64,7 +82,7 @@ export default function Login() {
             </div>
             <h2 className="font-serif text-2xl font-semibold text-foreground mb-2">Check your email</h2>
             <p className="text-muted-foreground text-sm">
-              We sent a sign-in link to <span className="text-foreground font-medium">{email}</span>.
+              We sent a {isSignup ? "confirmation" : "sign-in"} link to <span className="text-foreground font-medium">{email}</span>.
             </p>
             <Button variant="ghost" className="mt-6 rounded-full" onClick={() => setMagicLinkSent(false)}>
               ← Back
@@ -72,8 +90,14 @@ export default function Login() {
           </div>
         ) : (
           <>
-            <h2 className="font-serif text-3xl font-semibold text-foreground text-center mb-2">Welcome back</h2>
-            <p className="text-muted-foreground text-center mb-10">Sign in to access your rewards card.</p>
+            <h2 className="font-serif text-3xl font-semibold text-foreground text-center mb-2">
+              {isSignup ? "Create your account" : "Welcome back"}
+            </h2>
+            <p className="text-muted-foreground text-center mb-10">
+              {isSignup
+                ? "One free account for your rewards card — or for listing your business."
+                : "Sign in to your rewards card or business dashboard."}
+            </p>
 
             <div className="space-y-5 mb-6">
               <div>
@@ -107,7 +131,7 @@ export default function Login() {
               disabled={!email.trim() || !password || submitting}
               onClick={handlePasswordAuth}
             >
-              {submitting ? "Please wait..." : "Sign In"}
+              {submitting ? "Please wait..." : isSignup ? "Create Account" : "Sign In"}
               <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
 
@@ -121,15 +145,14 @@ export default function Login() {
             </Button>
 
             <p className="text-center text-sm text-muted-foreground mt-8">
-              New to Local Rewards?{" "}
-              <a
-                href={MAGICFISHBOWL_JOIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary font-medium hover:underline inline-flex items-center gap-1"
+              {isSignup ? "Already have an account? " : "New to Local Rewards? "}
+              <button
+                type="button"
+                onClick={() => setMode(isSignup ? "signin" : "signup")}
+                className="text-primary font-medium hover:underline"
               >
-                Join on MagicFishbowl <ExternalLink className="w-3 h-3" />
-              </a>
+                {isSignup ? "Sign in" : "Create a free account"}
+              </button>
             </p>
           </>
         )}

@@ -2,62 +2,61 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import {
-  ArrowRight, Star, Users, Mail, Phone, Share2,
-  BarChart3, Gift, TrendingUp, CheckCircle, ExternalLink, MapPin
+  ArrowRight, Star, Users,
+  BarChart3, Gift, TrendingUp, CheckCircle, MapPin, ShieldCheck
 } from "lucide-react";
 import { useLocation } from "wouter";
 
-const MAGICFISHBOWL_URL = "https://magicfishbowl.com";
-const MAGICFISHBOWL_ENROLL_URL = "https://magicfishbowl.com/biz";
+const SIGNUP_URL = "/login?mode=signup";
 
 const features = [
   {
-    icon: <Users className="w-6 h-6" />,
-    title: "Build Your Customer List",
-    desc: "Every consumer who earns points at your business is automatically added to your customer list. No manual data entry.",
-  },
-  {
     icon: <Gift className="w-6 h-6" />,
-    title: "Create Custom Rewards & Offers",
-    desc: "Design your own offers — percentage discounts, free services, or exclusive perks — redeemable with points.",
-  },
-  {
-    icon: <TrendingUp className="w-6 h-6" />,
-    title: "Patronage Milestones",
-    desc: "Automatically reward customers who hit visit milestones. Celebrate loyalty with bonus points and surprise perks.",
-  },
-  {
-    icon: <Mail className="w-6 h-6" />,
-    title: "Email Campaigns",
-    desc: "Compose and send targeted email campaigns to your customer list directly from your back-office portal.",
-  },
-  {
-    icon: <Phone className="w-6 h-6" />,
-    title: "SMS Messaging",
-    desc: "Reach customers instantly with SMS messages. Perfect for flash offers, event reminders, and re-engagement.",
-  },
-  {
-    icon: <Share2 className="w-6 h-6" />,
-    title: "Social Media Posts",
-    desc: "Build and preview social posts for Facebook, Instagram, Twitter/X, and Nextdoor — then share in one click.",
-  },
-  {
-    icon: <BarChart3 className="w-6 h-6" />,
-    title: "Dashboard Analytics",
-    desc: "Track points issued, redemptions, customer growth, and campaign performance from one clean dashboard.",
+    title: "Offer a Welcome Reward",
+    desc: "Introduce your business with a free item, service or discount. You set the quantity, dates and terms.",
   },
   {
     icon: <MapPin className="w-6 h-6" />,
-    title: "MagicFishbowl Discovery",
-    desc: "Your business is automatically listed on magicfishbowl.com, surfacing you to local consumers before they even visit.",
+    title: "Community Directory",
+    desc: "Approved businesses are listed in their local community directory, starting with Southport, Oak Island and Brunswick County.",
+  },
+  {
+    icon: <ShieldCheck className="w-6 h-6" />,
+    title: "Permission-Based Contacts",
+    desc: "Customers choose whether to share their contact details with your business. No purchased lists, no surprises.",
+  },
+  {
+    icon: <TrendingUp className="w-6 h-6" />,
+    title: "Loyalty & Milestones",
+    desc: "Recognize repeat customers with points and visit milestones that celebrate their loyalty.",
+  },
+  {
+    icon: <Users className="w-6 h-6" />,
+    title: "Team Access",
+    desc: "Owners and managers run offers; cashiers get a limited view to confirm rewards in-store.",
+  },
+  {
+    icon: <BarChart3 className="w-6 h-6" />,
+    title: "Simple Reporting",
+    desc: "See enrolled members, active offers and confirmed redemptions from your business dashboard.",
+  },
+  {
+    icon: <CheckCircle className="w-6 h-6" />,
+    title: "Use Any CRM — or None",
+    desc: "Local Rewards stands on its own. Keep using whatever tools you already have.",
+  },
+  {
+    icon: <Star className="w-6 h-6" />,
+    title: "Free During the Pilot",
+    desc: "Enrollment is free while we launch in Southport. Any future pricing will be agreed with you in advance.",
   },
 ];
 
 const steps = [
-  { step: "01", title: "Enroll on MagicFishbowl", desc: "Create your business profile on magicfishbowl.com. It's the gateway to the entire Local Rewards network." },
-  { step: "02", title: "Get Approved", desc: "Our team reviews your listing to ensure quality. Most businesses are approved within 24 hours." },
-  { step: "03", title: "Access Your Portal", desc: "Log in to your Local Rewards back-office. Your customer tools, campaign composer, and analytics are ready to go." },
-  { step: "04", title: "Start Rewarding", desc: "Issue points at the point of sale, create offers, and watch your loyal customer base grow." },
+  { step: "01", title: "Create an Account", desc: "Sign up with your email right here on Local Rewards." },
+  { step: "02", title: "Apply", desc: "Tell us about your business and which communities you serve." },
+  { step: "03", title: "Get Approved", desc: "We review every listing before it goes live in the directory." },
+  { step: "04", title: "Publish Your Reward", desc: "Create your welcome offer and start meeting new local customers." },
 ];
 
 export default function ForBusinesses() {
@@ -80,9 +79,7 @@ export default function ForBusinesses() {
               For Consumers
             </button>
             <Button asChild size="sm" className="rounded-full px-5">
-              <a href={MAGICFISHBOWL_ENROLL_URL} target="_blank" rel="noopener noreferrer">
-                Enroll Your Business
-              </a>
+              <a href={SIGNUP_URL}>List Your Business</a>
             </Button>
           </div>
         </div>
@@ -101,19 +98,17 @@ export default function ForBusinesses() {
               <span className="text-primary">Into a Loyal Customer</span>
             </h1>
             <p className="text-lg text-muted-foreground mb-10 max-w-lg leading-relaxed">
-              Join the Local Rewards network and get a complete back-office toolkit — customer management,
-              custom rewards, campaigns, and analytics — all powered through MagicFishbowl.
+              Offer a meaningful welcome reward and meet new customers in your community — customers who
+              choose to hear from you.
             </p>
             <div className="flex flex-wrap gap-4">
               <Button asChild size="lg" className="rounded-full px-8 h-12 text-base font-semibold shadow-lg">
-                <a href={MAGICFISHBOWL_ENROLL_URL} target="_blank" rel="noopener noreferrer">
-                  Enroll on MagicFishbowl <ExternalLink className="ml-2 w-4 h-4" />
+                <a href={SIGNUP_URL}>
+                  List Your Business <ArrowRight className="ml-2 w-4 h-4" />
                 </a>
               </Button>
               <Button asChild variant="outline" size="lg" className="rounded-full px-8 h-12 text-base">
-                <a href={MAGICFISHBOWL_URL} target="_blank" rel="noopener noreferrer">
-                  Learn About MagicFishbowl
-                </a>
+                <a href="/directory">See the Directory</a>
               </Button>
             </div>
           </div>
@@ -124,7 +119,7 @@ export default function ForBusinesses() {
       <section className="py-6 border-y border-border bg-secondary/20">
         <div className="container">
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-sm text-muted-foreground">
-            {["No per-transaction fees", "Automatic customer list building", "Email, SMS & social tools included", "Listed on MagicFishbowl discovery"].map(item => (
+            {["Free during the pilot", "Every listing reviewed", "Customers opt in to hear from you", "Works with any CRM"].map(item => (
               <div key={item} className="flex items-center gap-2">
                 <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                 <span>{item}</span>
@@ -138,12 +133,12 @@ export default function ForBusinesses() {
       <section className="py-24">
         <div className="container">
           <div className="text-center mb-16">
-            <Badge variant="outline" className="mb-4 rounded-full text-xs uppercase tracking-widest">Back-Office Tools</Badge>
+            <Badge variant="outline" className="mb-4 rounded-full text-xs uppercase tracking-widest">What You Get</Badge>
             <h2 className="text-3xl md:text-4xl font-serif font-semibold text-foreground mb-4">
-              Everything You Need to<br />Build Customer Loyalty
+              A Better Way to<br />Meet Local Customers
             </h2>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Your Local Rewards back-office portal gives you professional-grade tools without the enterprise price tag.
+              Local Rewards is a community network: your reward introduces you, and customers decide how they hear from you next.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -169,7 +164,7 @@ export default function ForBusinesses() {
               How to Join the Network
             </h2>
             <p className="text-muted-foreground max-w-md mx-auto">
-              Business enrollment is handled through MagicFishbowl — our partner discovery platform.
+              Apply in a few minutes — no other accounts or platforms required.
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -184,7 +179,7 @@ export default function ForBusinesses() {
         </div>
       </section>
 
-      {/* ─── MagicFishbowl Callout ────────────────────────────────────────────── */}
+      {/* ─── Call to Action ───────────────────────────────────────────────────── */}
       <section className="py-20">
         <div className="container">
           <div className="bg-primary rounded-3xl p-10 md:p-14 text-primary-foreground text-center max-w-3xl mx-auto">
@@ -192,21 +187,15 @@ export default function ForBusinesses() {
               <MapPin className="w-8 h-8 text-primary-foreground" />
             </div>
             <h2 className="text-3xl md:text-4xl font-serif font-semibold mb-4">
-              Enrollment is Through MagicFishbowl
+              Ready to Join the Network?
             </h2>
             <p className="text-primary-foreground/80 mb-8 text-base leading-relaxed max-w-xl mx-auto">
-              MagicFishbowl is our sister platform for local business discovery and onboarding.
-              Create your profile there to join the Local Rewards network and unlock your back-office portal.
+              Create a free account, tell us about your business, and publish your welcome reward once you're approved.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" variant="secondary" className="rounded-full px-8 h-12 text-base font-semibold">
-                <a href={MAGICFISHBOWL_ENROLL_URL} target="_blank" rel="noopener noreferrer">
-                  Start Enrollment on MagicFishbowl <ArrowRight className="ml-2 w-4 h-4" />
-                </a>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="rounded-full px-8 h-12 text-base border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
-                <a href={MAGICFISHBOWL_URL} target="_blank" rel="noopener noreferrer">
-                  Visit MagicFishbowl.com <ExternalLink className="ml-2 w-4 h-4" />
+                <a href={SIGNUP_URL}>
+                  Start Your Application <ArrowRight className="ml-2 w-4 h-4" />
                 </a>
               </Button>
             </div>
@@ -229,7 +218,8 @@ export default function ForBusinesses() {
           <div className="flex gap-5 text-xs text-muted-foreground">
             <button onClick={() => navigate("/")} className="hover:text-foreground transition-colors">For Consumers</button>
             <a href="/directory" className="hover:text-foreground transition-colors">Find Businesses</a>
-            <a href={MAGICFISHBOWL_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">MagicFishbowl</a>
+            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+            <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
           </div>
         </div>
       </footer>

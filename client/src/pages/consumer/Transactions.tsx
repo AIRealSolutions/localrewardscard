@@ -81,8 +81,8 @@ export default function ConsumerTransactions() {
                   {new Date(tx.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
                 </div>
               </div>
-              {tx.amountSpent && (
-                <div className="text-xs text-muted-foreground flex-shrink-0">${Number(tx.amountSpent).toFixed(2)}</div>
+              {tx.amountSpentCents != null && (
+                <div className="text-xs text-muted-foreground flex-shrink-0">${(tx.amountSpentCents / 100).toFixed(2)}</div>
               )}
               <div className={cn("font-semibold text-sm flex-shrink-0 min-w-[60px] text-right", TX_COLORS[tx.type] ?? "text-foreground")}>
                 {tx.points > 0 ? "+" : ""}{tx.points.toLocaleString()} pts

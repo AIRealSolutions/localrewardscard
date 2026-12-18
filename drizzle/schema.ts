@@ -1,134 +1,159 @@
 import {
+  bigint,
   boolean,
-  doublePrecision,
   integer,
   jsonb,
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Tables below this line are owned by the `magicfishbowl` repo
-// (supabase/schema.sql there is the source of truth — do not run drizzle-kit
-// push/generate against this database from this repo). These declarations
-// only cover the columns Local Rewards Card actually reads/writes.
+// LocalRewardsCard — independent schema.
+//
+// supabase/migrations/*.sql is the single source of truth. These declarations
+// mirror it for typed queries only. Do NOT run drizzle-kit push/generate.
+//
+// LocalRewardsCard shares no tables, database or identity with MagicFishbowl.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const subscriptionTierEnum = pgEnum("subscription_tier", ["starter", "pro", "agency"]);
-export const subscriptionStatusEnum = pgEnum("subscription_status", ["trialing", "active", "past_due", "canceled"]);
-export const offerTypeEnum = pgEnum("offer_type", ["giveaway", "discount"]);
-export const redemptionStatusEnum = pgEnum("redemption_status", ["pending_pin", "confirmed", "flagged"]);
-export const campaignTypeEnum = pgEnum("campaign_type", ["email", "sms", "social"]);
-export const campaignStatusEnum = pgEnum("campaign_status", ["draft", "active", "paused", "completed"]);
+export const consumerStatusEnum = pgEnum("consumer_status", ["active", "suspended", "deleted"]);
+export const merchantStatusEnum = pgEnum("merchant_status", ["pending_review", "approved", "suspended", "closed", "rejected"]);
+export const merchantRoleEnum = pgEnum("merchant_role", ["owner", "manager", "cashier"]);
+export const communityStatusEnum = pgEnum("community_status", ["active", "inactive"]);
+export const offerTypeEnum = pgEnum("offer_type", ["giveaway", "discount", "service", "other"]);
+export const offerStatusEnum = pgEnum("offer_status", ["draft", "active", "paused", "archived"]);
+export const redemptionStatusEnum = pgEnum("redemption_status", ["pending", "confirmed", "cancelled", "flagged"]);
+export const loyaltyTierEnum = pgEnum("loyalty_tier", ["bronze", "silver", "gold", "platinum"]);
+export const pointsTransactionTypeEnum = pgEnum("points_transaction_type", ["earn", "redeem", "bonus", "expire", "adjustment"]);
 
-export const members = pgTable("members", {
+export type MerchantStatus = (typeof merchantStatusEnum.enumValues)[number];
+export type MerchantRole = (typeof merchantRoleEnum.enumValues)[number];
+export type OfferStatus = (typeof offerStatusEnum.enumValues)[number];
+export type OfferType = (typeof offerTypeEnum.enumValues)[number];
+
+// ─── Consumers ────────────────────────────────────────────────────────────────
+export const consumers = pgTable("consumers", {
   id: uuid("id").primaryKey().defaultRandom(),
-  userId: uuid("user_id"),
+  authUserId: uuid("auth_user_id").notNull().unique(),
   email: text("email").notNull(),
-  phone: text("phone").notNull(),
   fullName: text("full_name").notNull(),
-  qrToken: text("qr_token").notNull(),
-  nfcToken: text("nfc_token").notNull(),
-  phoneVerified: boolean("phone_verified").notNull().default(false),
+  phone: text("phone"),
+  cardCode: text("card_code").notNull(),
+  status: consumerStatusEnum("status").notNull().default("active"),
+  termsVersion: text("terms_version").notNull(),
+  termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull().defaultNow(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+export type Consumer = typeof consumers.$inferSelect;
+export type InsertConsumer = typeof consumers.$inferInsert;
 
-export type Member = typeof members.$inferSelect;
+// ─── Communities ──────────────────────────────────────────────────────────────
+export const communities = pgTable("communities", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  state: text("state").notNull().default("NC"),
+  timezone: text("timezone").notNull().default("America/New_York"),
+  status: communityStatusEnum("status").notNull().default("active"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+export type Community = typeof communities.$inferSelect;
 
+// ─── Merchants ────────────────────────────────────────────────────────────────
 export const merchants = pgTable("merchants", {
   id: uuid("id").primaryKey().defaultRandom(),
-  ownerUserId: uuid("owner_user_id").notNull(),
+  slug: text("slug").notNull().unique(),
   businessName: text("business_name").notNull(),
   category: text("category").notNull(),
+  description: text("description"),
   address: text("address"),
-  lat: doublePrecision("lat"),
-  lng: doublePrecision("lng"),
+  city: text("city"),
+  state: text("state"),
+  postalCode: text("postal_code"),
+  phone: text("phone"),
+  website: text("website"),
   logoUrl: text("logo_url"),
   hours: jsonb("hours"),
-  subscriptionTier: subscriptionTierEnum("subscription_tier").notNull().default("starter"),
-  subscriptionStatus: subscriptionStatusEnum("subscription_status").notNull().default("trialing"),
-  isLive: boolean("is_live").notNull().default(false),
+  status: merchantStatusEnum("status").notNull().default("pending_review"),
+  isPublished: boolean("is_published").notNull().default(false),
+  createdByUserId: uuid("created_by_user_id").notNull(),
+  reviewedByUserId: uuid("reviewed_by_user_id"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewNote: text("review_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
 export type Merchant = typeof merchants.$inferSelect;
+export type InsertMerchant = typeof merchants.$inferInsert;
 
+export const merchantMembers = pgTable(
+  "merchant_members",
+  {
+    merchantId: uuid("merchant_id").notNull(),
+    userId: uuid("user_id").notNull(),
+    role: merchantRoleEnum("role").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.merchantId, t.userId] })],
+);
+export type MerchantMember = typeof merchantMembers.$inferSelect;
+
+export const merchantCommunities = pgTable(
+  "merchant_communities",
+  {
+    merchantId: uuid("merchant_id").notNull(),
+    communityId: uuid("community_id").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.merchantId, t.communityId] })],
+);
+
+// ─── Offers ───────────────────────────────────────────────────────────────────
 export const offers = pgTable("offers", {
   id: uuid("id").primaryKey().defaultRandom(),
   merchantId: uuid("merchant_id").notNull(),
   title: text("title").notNull(),
   description: text("description"),
+  terms: text("terms"),
   offerType: offerTypeEnum("offer_type").notNull().default("giveaway"),
-  discountValue: doublePrecision("discount_value"),
+  valueCents: integer("value_cents"),
   maxTotalUses: integer("max_total_uses"),
-  perMemberLimit: integer("per_member_limit").notNull().default(1),
-  cooldownDays: integer("cooldown_days").notNull().default(30),
-  expiresAt: timestamp("expires_at", { withTimezone: true }),
-  isActive: boolean("is_active").notNull().default(true),
+  perConsumerLimit: integer("per_consumer_limit").notNull().default(1),
   totalRedeemed: integer("total_redeemed").notNull().default(0),
   pointsRequired: integer("points_required"),
+  startsAt: timestamp("starts_at", { withTimezone: true }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }),
+  status: offerStatusEnum("status").notNull().default("draft"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
 export type Offer = typeof offers.$inferSelect;
 export type InsertOffer = typeof offers.$inferInsert;
 
+// ─── Redemptions ──────────────────────────────────────────────────────────────
 export const redemptions = pgTable("redemptions", {
   id: uuid("id").primaryKey().defaultRandom(),
-  memberId: uuid("member_id").notNull(),
+  consumerId: uuid("consumer_id").notNull(),
   merchantId: uuid("merchant_id").notNull(),
   offerId: uuid("offer_id").notNull(),
-  staffId: uuid("staff_id"),
-  scannedAt: timestamp("scanned_at", { withTimezone: true }).notNull().defaultNow(),
+  staffUserId: uuid("staff_user_id"),
+  status: redemptionStatusEnum("status").notNull().default("pending"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
-  status: redemptionStatusEnum("status").notNull().default("pending_pin"),
 });
-
 export type Redemption = typeof redemptions.$inferSelect;
 
-export const crmContacts = pgTable("crm_contacts", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  merchantId: uuid("merchant_id").notNull(),
-  memberId: uuid("member_id"),
-  email: text("email").notNull(),
-  phone: text("phone"),
-  fullName: text("full_name").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export type CrmContact = typeof crmContacts.$inferSelect;
-export type InsertCrmContact = typeof crmContacts.$inferInsert;
-
-export const campaigns = pgTable("campaigns", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  merchantId: uuid("merchant_id").notNull(),
-  name: text("name").notNull(),
-  type: campaignTypeEnum("type").notNull().default("email"),
-  status: campaignStatusEnum("status").notNull().default("draft"),
-  trigger: jsonb("trigger").notNull(),
-  steps: jsonb("steps").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-export type Campaign = typeof campaigns.$inferSelect;
-export type InsertCampaign = typeof campaigns.$inferInsert;
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Tables below this line are owned by this repo (Local Rewards Card's
-// additive loyalty layer — see the `local_rewards_loyalty_layer` migration
-// applied directly via the Supabase MCP, not drizzle-kit).
-// ─────────────────────────────────────────────────────────────────────────────
-
-export const loyaltyTierEnum = pgEnum("loyalty_tier", ["bronze", "silver", "gold", "platinum"]);
-export const pointsTransactionTypeEnum = pgEnum("points_transaction_type", ["earn", "redeem", "bonus", "expire", "adjustment"]);
-
+// ─── Loyalty ──────────────────────────────────────────────────────────────────
 export const loyaltyAccounts = pgTable("loyalty_accounts", {
   id: uuid("id").primaryKey().defaultRandom(),
-  memberId: uuid("member_id").notNull(),
+  consumerId: uuid("consumer_id").notNull(),
   merchantId: uuid("merchant_id").notNull(),
   pointsBalance: integer("points_balance").notNull().default(0),
   lifetimePoints: integer("lifetime_points").notNull().default(0),
@@ -137,7 +162,6 @@ export const loyaltyAccounts = pgTable("loyalty_accounts", {
   enrolledAt: timestamp("enrolled_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
 export type LoyaltyAccount = typeof loyaltyAccounts.$inferSelect;
 export type InsertLoyaltyAccount = typeof loyaltyAccounts.$inferInsert;
 
@@ -145,13 +169,13 @@ export const pointsLedger = pgTable("points_ledger", {
   id: uuid("id").primaryKey().defaultRandom(),
   loyaltyAccountId: uuid("loyalty_account_id").notNull(),
   redemptionId: uuid("redemption_id"),
+  eventKey: text("event_key").unique(),
   type: pointsTransactionTypeEnum("type").notNull(),
   points: integer("points").notNull(),
-  amountSpent: numeric("amount_spent", { precision: 10, scale: 2 }),
+  amountSpentCents: integer("amount_spent_cents"),
   description: text("description"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
 export type PointsLedgerEntry = typeof pointsLedger.$inferSelect;
 export type InsertPointsLedgerEntry = typeof pointsLedger.$inferInsert;
 
@@ -163,9 +187,7 @@ export const merchantAccrualRules = pgTable("merchant_accrual_rules", {
   tierThresholds: jsonb("tier_thresholds"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
 export type MerchantAccrualRule = typeof merchantAccrualRules.$inferSelect;
-export type InsertMerchantAccrualRule = typeof merchantAccrualRules.$inferInsert;
 
 export const patronageMilestones = pgTable("patronage_milestones", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -178,13 +200,21 @@ export const patronageMilestones = pgTable("patronage_milestones", {
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
-
 export type PatronageMilestone = typeof patronageMilestones.$inferSelect;
-export type InsertPatronageMilestone = typeof patronageMilestones.$inferInsert;
 
+// ─── Platform admins & audit ──────────────────────────────────────────────────
 export const platformAdmins = pgTable("platform_admins", {
   userId: uuid("user_id").primaryKey(),
+  grantedBy: text("granted_by").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export type PlatformAdmin = typeof platformAdmins.$inferSelect;
+export const auditLog = pgTable("audit_log", {
+  id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+  actorUserId: uuid("actor_user_id"),
+  action: text("action").notNull(),
+  entityType: text("entity_type").notNull(),
+  entityId: text("entity_id"),
+  detail: jsonb("detail"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});

@@ -6,12 +6,10 @@ import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useLocation } from "wouter";
 import {
   ArrowRight, Star, Gift, TrendingUp, MapPin, CheckCircle,
-  CreditCard, Sparkles, ShieldCheck, ExternalLink, ChevronRight
+  CreditCard, Sparkles, ShieldCheck, ChevronRight
 } from "lucide-react";
 import { useEffect } from "react";
 
-const MAGICFISHBOWL_URL = "https://magicfishbowl.com";
-const MAGICFISHBOWL_ENROLL_URL = "https://magicfishbowl.com/biz";
 
 export default function Home() {
   useDocumentTitle("Local Rewards — Free Loyalty Card for Local Businesses");
@@ -20,13 +18,10 @@ export default function Home() {
 
   useEffect(() => {
     if (!loading && isAuthenticated && user) {
-      if (user.role === "admin") {
-        navigate("/admin");
-      } else if (user.role === "consumer") {
-        navigate("/dashboard");
-      } else {
-        navigate("/onboarding");
-      }
+      if (user.role === "admin") navigate("/admin");
+      else if (user.role === "merchant") navigate("/merchant");
+      else if (user.role === "consumer") navigate("/dashboard");
+      else navigate("/onboarding");
     }
   }, [loading, isAuthenticated, user, navigate]);
 
@@ -68,7 +63,7 @@ export default function Home() {
     "One card works at every participating local business",
     "Points never expire as long as you stay active",
     "Milestone bonuses celebrate your loyalty automatically",
-    "Discover new local businesses through MagicFishbowl",
+    "Discover new local businesses in your own community",
     "Exclusive member-only offers and early access",
     "Free to join — always",
   ];
@@ -147,7 +142,7 @@ export default function Home() {
             <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /><span>Always free for consumers</span></div>
             <div className="flex items-center gap-2"><Sparkles className="w-4 h-4 text-amber-500" /><span>Earn across every local business</span></div>
             <div className="flex items-center gap-2"><Gift className="w-4 h-4 text-primary" /><span>Real discounts, real rewards</span></div>
-            <div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /><span>Powered by MagicFishbowl discovery</span></div>
+            <div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-primary" /><span>Starting in Southport, NC</span></div>
           </div>
         </div>
       </div>
@@ -248,40 +243,37 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ─── MagicFishbowl Discovery ──────────────────────────────────────────── */}
+      {/* ─── Local Discovery ──────────────────────────────────────────────────── */}
       <section className="py-20 bg-secondary/20">
         <div className="container">
           <div className="flex flex-col md:flex-row items-center gap-12">
             <div className="flex-1">
-              <Badge variant="outline" className="mb-4 rounded-full text-xs uppercase tracking-widest">Discovery Partner</Badge>
+              <Badge variant="outline" className="mb-4 rounded-full text-xs uppercase tracking-widest">Discover Local</Badge>
               <h2 className="text-3xl font-serif font-semibold text-foreground mb-4">
-                Find New Businesses on MagicFishbowl
+                Find New Businesses Near You
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-6">
-                Every business in the Local Rewards network is also listed on{" "}
-                <a href={MAGICFISHBOWL_URL} target="_blank" rel="noopener noreferrer" className="text-primary font-medium underline underline-offset-2">
-                  magicfishbowl.com
-                </a>
-                {" "}— our sister discovery platform. Browse by neighborhood, category, or interest to find new places to earn rewards.
+                Browse participating businesses in your community and see the welcome rewards they offer new
+                customers. Your contact details stay private unless you choose to share them with a business.
               </p>
               <Button asChild variant="outline" className="rounded-full gap-2">
-                <a href={MAGICFISHBOWL_URL} target="_blank" rel="noopener noreferrer">
-                  <MapPin className="w-4 h-4" /> Explore on MagicFishbowl <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                <a href="/directory">
+                  <MapPin className="w-4 h-4" /> Browse the Directory
                 </a>
               </Button>
             </div>
             <div className="flex-1 flex justify-center">
               <div className="w-64 h-64 rounded-3xl bg-gradient-to-br from-primary/15 to-accent/20 flex flex-col items-center justify-center shadow-lg gap-3">
                 <MapPin className="w-16 h-16 text-primary/50" />
-                <span className="font-serif text-lg font-semibold text-primary/60">MagicFishbowl</span>
-                <span className="text-xs text-muted-foreground">Local Business Discovery</span>
+                <span className="font-serif text-lg font-semibold text-primary/60">Local Directory</span>
+                <span className="text-xs text-muted-foreground">Southport · Oak Island · Brunswick County</span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ─── Business Teaser (soft CTA → magicfishbowl) ───────────────────────── */}
+      {/* ─── Business Teaser ──────────────────────────────────────────────────── */}
       <section className="py-20 bg-primary text-primary-foreground">
         <div className="container">
           <div className="max-w-2xl mx-auto text-center">
@@ -289,8 +281,8 @@ export default function Home() {
               Are You a Local Business?
             </h2>
             <p className="text-primary-foreground/80 mb-8 text-base leading-relaxed">
-              Join the Local Rewards network through our partner platform, MagicFishbowl.
-              Get powerful tools to build customer loyalty, run campaigns, and grow your community presence.
+              Offer a welcome reward, meet new customers in your community, and build relationships with the
+              people who choose to hear from you.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Button asChild size="lg" variant="secondary" className="rounded-full px-8 h-12 text-base font-semibold">
@@ -299,8 +291,8 @@ export default function Home() {
                 </a>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-full px-8 h-12 text-base border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10">
-                <a href={MAGICFISHBOWL_ENROLL_URL} target="_blank" rel="noopener noreferrer">
-                  Enroll on MagicFishbowl <ExternalLink className="ml-2 w-4 h-4" />
+                <a href={`${getLoginUrl()}?mode=signup`}>
+                  List Your Business <ArrowRight className="ml-2 w-4 h-4" />
                 </a>
               </Button>
             </div>
@@ -317,11 +309,11 @@ export default function Home() {
               Ready to Start Earning?
             </h2>
             <p className="text-muted-foreground mb-8">
-              Join thousands of community members already earning rewards at local businesses near you.
+              Get your free card and start discovering rewards from local businesses near you.
               It's free, instant, and yours to keep.
             </p>
             <Button asChild size="lg" className="rounded-full px-10 h-13 text-base font-semibold shadow-lg">
-              <a href={getLoginUrl()}>
+              <a href={`${getLoginUrl()}?mode=signup`}>
                 Get Your Free Rewards Card <ArrowRight className="ml-2 w-5 h-5" />
               </a>
             </Button>
@@ -344,7 +336,8 @@ export default function Home() {
           <div className="flex gap-5 text-xs text-muted-foreground">
             <a href="/directory" className="hover:text-foreground transition-colors">Find Businesses</a>
             <a href="/for-businesses" className="hover:text-foreground transition-colors">For Businesses</a>
-            <a href={MAGICFISHBOWL_URL} target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">MagicFishbowl</a>
+            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+            <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
           </div>
         </div>
       </footer>
