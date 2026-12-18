@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { trpc } from "@/lib/trpc";
 import { UNAUTHED_ERR_MSG } from '@shared/const';
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -52,7 +52,24 @@ const trpcClient = trpc.createClient({
   ],
 });
 
-createRoot(document.getElementById("root")!).render(
+function MissingConfig() {
+  return (
+    <div style={{ fontFamily: "Inter, system-ui, sans-serif", maxWidth: 560, margin: "15vh auto", padding: 24, lineHeight: 1.5, color: "#1c2541" }}>
+      <h1 style={{ fontSize: 24, marginBottom: 12 }}>Local Rewards isn't configured yet</h1>
+      <p>
+        This build is missing <code>VITE_SUPABASE_URL</code> and{" "}
+        <code>VITE_SUPABASE_ANON_KEY</code>. Add both in your hosting
+        provider's environment variables, then redeploy.
+      </p>
+    </div>
+  );
+}
+
+const root = createRoot(document.getElementById("root")!);
+
+if (!isSupabaseConfigured) {
+  root.render(<MissingConfig />);
+} else root.render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
     <QueryClientProvider client={queryClient}>
       <App />
