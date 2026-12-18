@@ -24,8 +24,8 @@ export default function AdminDashboard() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
           {[
             { label: "Live Merchants", value: stats?.liveMerchants ?? 0, icon: <Store className="w-5 h-5" />, color: "text-primary", href: "/admin/businesses" },
-            { label: "Total Merchants", value: stats?.totalMerchants ?? 0, icon: <Gift className="w-5 h-5" />, color: "text-amber-500", href: "/admin/businesses" },
-            { label: "Members", value: stats?.totalMembers ?? 0, icon: <Users className="w-5 h-5" />, color: "text-emerald-500", href: "/admin/businesses" },
+            { label: "Pending Review", value: stats?.pendingMerchants ?? 0, icon: <Gift className="w-5 h-5" />, color: "text-amber-500", href: "/admin/businesses" },
+            { label: "Members", value: stats?.totalConsumers ?? 0, icon: <Users className="w-5 h-5" />, color: "text-emerald-500", href: "/admin" },
             { label: "Points Issued", value: (stats?.totalPointsIssued ?? 0).toLocaleString(), icon: <TrendingUp className="w-5 h-5" />, color: "text-violet-500", href: "/admin/businesses" },
           ].map(s => (
             <div key={s.label} className="bg-card rounded-2xl border border-border p-5 shadow-card cursor-pointer hover:shadow-md transition-shadow" onClick={() => navigate(s.href)}>

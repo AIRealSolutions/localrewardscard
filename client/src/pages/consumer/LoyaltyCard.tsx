@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocation, useParams } from "wouter";
-import { ArrowLeft, Gift, ExternalLink } from "lucide-react";
+import { ArrowLeft, Gift } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TIER_COLORS: Record<string, string> = {
@@ -18,7 +18,8 @@ export default function ConsumerCard() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const { data, isLoading } = trpc.consumer.getAvailableOffers.useQuery({ merchantId }, { enabled: !!merchantId });
-  const { data: accounts } = trpc.consumer.getMyCards.useQuery({ enabled: !!user?.member });
+  const { data: accounts } = trpc.consumer.getMyCards.useQuery(undefined, { enabled: !!user?.consumer });
+  const { data: card } = trpc.consumer.getMyCardCode.useQuery(undefined, { enabled: !!user?.consumer });
   const accountData = accounts?.find(a => a.merchant?.id === merchantId);
   const merchant = accountData?.merchant;
 
@@ -31,8 +32,8 @@ export default function ConsumerCard() {
             <ArrowLeft className="w-4 h-4 mr-1.5" /> Back
           </Button>
           <div className="bg-card rounded-2xl border border-border p-6 mb-8">
-            <h2 className="font-serif text-2xl font-semibold text-foreground mb-2">Available Offers</h2>
-            <p className="text-muted-foreground text-sm">Create an account to redeem these exclusive offers.</p>
+            <h2 className="font-serif text-2xl font-semibold text-foreground mb-2">{data.merchant.businessName}</h2>
+            <p className="text-muted-foreground text-sm">Show your member code in-store to use these offers.</p>
           </div>
           <div>
             {data.offers && data.offers.length > 0 ? (
@@ -52,11 +53,12 @@ export default function ConsumerCard() {
             ) : (
               <div className="text-center py-10 bg-card rounded-2xl border border-border text-muted-foreground mb-8">No active offers right now.</div>
             )}
-            <Button asChild className="w-full rounded-full gap-2">
-              <a href="https://magicfishbowl.com/join" target="_blank" rel="noopener noreferrer">
-                Accept Offer & Register <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </Button>
+            {card && (
+              <div className="bg-card rounded-2xl border border-border p-5 text-center">
+                <div className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Your Member Code</div>
+                <div className="font-mono text-sm text-foreground select-all break-all">{card.cardCode}</div>
+              </div>
+            )}
           </div>
         </div>
       </AppLayout>
@@ -88,11 +90,11 @@ export default function ConsumerCard() {
           </div>
         </div>
 
-        {user?.member && (
+        {card && (
           <div className="bg-card rounded-2xl border border-border p-5 mb-8 text-center">
             <div className="text-xs text-muted-foreground uppercase tracking-widest mb-2">Your Member Code</div>
-            <div className="font-mono text-sm text-foreground select-all break-all">{user.member.qrToken}</div>
-            <p className="text-xs text-muted-foreground mt-2">Show this in-store, or use your MagicFishbowl card's QR code, to redeem offers.</p>
+            <div className="font-mono text-sm text-foreground select-all break-all">{card.cardCode}</div>
+            <p className="text-xs text-muted-foreground mt-2">Show this code in-store to redeem offers.</p>
           </div>
         )}
 
@@ -115,11 +117,6 @@ export default function ConsumerCard() {
           ) : (
             <div className="text-center py-10 bg-card rounded-2xl border border-border text-muted-foreground">No active offers right now.</div>
           )}
-          <Button asChild variant="outline" className="w-full rounded-full mt-4 gap-2">
-            <a href="https://magicfishbowl.com" target="_blank" rel="noopener noreferrer">
-              Redeem on MagicFishbowl <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          </Button>
         </div>
       </div>
     </AppLayout>

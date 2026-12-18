@@ -38,7 +38,7 @@ export default function ConsumerRedemptions() {
               <div className="flex-1 min-w-0">
                 <div className="font-semibold text-foreground">{r.offerTitle ?? "Offer"}</div>
                 <div className="text-sm text-muted-foreground">{r.merchantName ?? "Business"}</div>
-                <div className="text-xs text-muted-foreground mt-0.5">{new Date(r.scannedAt).toLocaleDateString()}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{new Date(r.createdAt).toLocaleDateString()}</div>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
                 {STATUS_ICONS[r.status]}

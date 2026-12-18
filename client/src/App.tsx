@@ -24,22 +24,37 @@ import ConsumerDiscover from "./pages/consumer/Discover";
 import ConsumerRedemptions from "./pages/consumer/Redemptions";
 import ConsumerTransactions from "./pages/consumer/Transactions";
 
+// Merchant pages
+import MerchantRegister from "./pages/merchant/Register";
+import MerchantDashboard from "./pages/merchant/Dashboard";
+
+// Legal
+import { PrivacyPage, TermsPage } from "./pages/Legal";
+
 // Admin pages
 import AdminDashboard from "./pages/admin/Dashboard";
 import AdminMerchants from "./pages/admin/Businesses";
 
 // ─── Route Guards ─────────────────────────────────────────────────────────────
-type AllowedRole = "consumer" | "admin";
+// Client guards are for navigation only; every procedure is enforced server-side.
+type Requirement = "consumer" | "merchant" | "admin" | "signedIn";
 
 function ProtectedRoute({
   component: Component,
-  allowedRoles,
+  require,
 }: {
   component: React.ComponentType;
-  allowedRoles: AllowedRole[];
+  require: Requirement;
 }) {
   const { user, loading } = useAuth();
   const [, navigate] = useLocation();
+
+  const allowed =
+    !!user &&
+    (require === "signedIn" ||
+      (require === "consumer" && !!user.consumer) ||
+      (require === "merchant" && user.merchants.length > 0) ||
+      (require === "admin" && user.isAdmin));
 
   useEffect(() => {
     if (loading) return;
@@ -47,17 +62,10 @@ function ProtectedRoute({
       window.location.href = getLoginUrl();
       return;
     }
-    if (user.role === "unregistered" || user.role === "business_owner") {
-      navigate("/onboarding");
-      return;
-    }
-    if (!allowedRoles.includes(user.role)) {
-      navigate(user.role === "admin" ? "/admin" : "/dashboard");
-    }
-  }, [loading, user, navigate]);
+    if (!allowed) navigate("/onboarding");
+  }, [loading, user, allowed, navigate]);
 
-  if (loading) return null;
-  if (!user || !allowedRoles.includes(user.role as AllowedRole)) return null;
+  if (loading || !allowed) return null;
   return <Component />;
 }
 
@@ -69,35 +77,45 @@ function Router() {
       <Route path="/login" component={Login} />
       <Route path="/directory" component={BusinessDirectory} />
 
-      {/* Onboarding — role detection + MagicFishbowl redirect for business owners */}
+      {/* Onboarding — create a local member profile or apply as a business */}
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/terms" component={TermsPage} />
+      <Route path="/privacy" component={PrivacyPage} />
 
       {/* Public business info page */}
       <Route path="/for-businesses" component={ForBusinesses} />
 
       {/* Consumer — only accessible to consumers */}
       <Route path="/dashboard">
-        {() => <ProtectedRoute component={ConsumerDashboard} allowedRoles={["consumer"]} />}
+        {() => <ProtectedRoute component={ConsumerDashboard} require="consumer" />}
       </Route>
       <Route path="/card/:merchantId">
-        {() => <ProtectedRoute component={ConsumerCard} allowedRoles={["consumer"]} />}
+        {() => <ProtectedRoute component={ConsumerCard} require="consumer" />}
       </Route>
       <Route path="/discover">
-        {() => <ProtectedRoute component={ConsumerDiscover} allowedRoles={["consumer"]} />}
+        {() => <ProtectedRoute component={ConsumerDiscover} require="consumer" />}
       </Route>
       <Route path="/redemptions">
-        {() => <ProtectedRoute component={ConsumerRedemptions} allowedRoles={["consumer"]} />}
+        {() => <ProtectedRoute component={ConsumerRedemptions} require="consumer" />}
       </Route>
       <Route path="/transactions">
-        {() => <ProtectedRoute component={ConsumerTransactions} allowedRoles={["consumer"]} />}
+        {() => <ProtectedRoute component={ConsumerTransactions} require="consumer" />}
+      </Route>
+
+      {/* Merchant — independent business onboarding and portal */}
+      <Route path="/merchant/register">
+        {() => <ProtectedRoute component={MerchantRegister} require="signedIn" />}
+      </Route>
+      <Route path="/merchant">
+        {() => <ProtectedRoute component={MerchantDashboard} require="merchant" />}
       </Route>
 
       {/* Admin — only accessible to admin */}
       <Route path="/admin">
-        {() => <ProtectedRoute component={AdminDashboard} allowedRoles={["admin"]} />}
+        {() => <ProtectedRoute component={AdminDashboard} require="admin" />}
       </Route>
       <Route path="/admin/businesses">
-        {() => <ProtectedRoute component={AdminMerchants} allowedRoles={["admin"]} />}
+        {() => <ProtectedRoute component={AdminMerchants} require="admin" />}
       </Route>
 
       <Route path="/404" component={NotFound} />

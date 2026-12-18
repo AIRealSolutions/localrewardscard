@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getLoginUrl } from "@/const";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { trpc } from "@/lib/trpc";
-import { ArrowRight, ExternalLink, MapPin, Search, Star } from "lucide-react";
+import { ArrowRight, MapPin, Search, Star } from "lucide-react";
 import { useState } from "react";
 import { useLocation } from "wouter";
 
@@ -45,7 +45,7 @@ export default function BusinessDirectory() {
         <div className="max-w-2xl mb-10">
           <h1 className="font-serif text-4xl font-semibold text-foreground mb-3">Find Local Businesses</h1>
           <p className="text-muted-foreground">
-            Every business below is part of the Local Rewards network — earn points at each one with your free card.
+            Every business below is part of the Local Rewards network. Get your free card to claim their welcome rewards.
           </p>
         </div>
 
@@ -54,11 +54,6 @@ export default function BusinessDirectory() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input placeholder="Search businesses or categories..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10 h-11 rounded-xl" />
           </div>
-          <Button variant="outline" className="rounded-xl h-11 gap-2" asChild>
-            <a href="https://magicfishbowl.com" target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="w-4 h-4" /> MagicFishbowl
-            </a>
-          </Button>
         </div>
 
         {isLoading ? (
@@ -70,7 +65,7 @@ export default function BusinessDirectory() {
             {filtered.map(merchant => (
               <a
                 key={merchant.id}
-                href={getLoginUrl()}
+                href={`${getLoginUrl()}?mode=signup`}
                 className="bg-card rounded-2xl border border-border p-6 shadow-card hover:shadow-md transition-shadow group block"
               >
                 <div className="flex items-start justify-between mb-4">
@@ -118,7 +113,8 @@ export default function BusinessDirectory() {
           </p>
           <div className="flex gap-5 text-xs text-muted-foreground">
             <button onClick={() => navigate("/for-businesses")} className="hover:text-foreground transition-colors">For Businesses</button>
-            <a href="https://magicfishbowl.com" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">MagicFishbowl</a>
+            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+            <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
           </div>
         </div>
       </footer>

@@ -1,11 +1,10 @@
 import { trpc } from "@/lib/trpc";
 import AppLayout from "@/components/AppLayout";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useLocation } from "wouter";
-import { Search, MapPin, ExternalLink } from "lucide-react";
+import { Search, MapPin } from "lucide-react";
 import { useState } from "react";
 
 export default function ConsumerDiscover() {
@@ -28,11 +27,6 @@ export default function ConsumerDiscover() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input placeholder="Search businesses or categories..." value={search} onChange={e => setSearch(e.target.value)} className="pl-10 h-11 rounded-xl" />
         </div>
-        <Button variant="outline" className="rounded-xl h-11 gap-2" asChild>
-          <a href="https://magicfishbowl.com" target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="w-4 h-4" /> MagicFishbowl
-          </a>
-        </Button>
       </div>
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">{[1,2,3,4,5,6].map(i => <Skeleton key={i} className="h-40 rounded-2xl" />)}</div>

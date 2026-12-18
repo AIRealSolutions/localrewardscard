@@ -31,6 +31,10 @@ const consumerNav: NavItem[] = [
   { label: "My Redemptions", href: "/redemptions", icon: <Award className="w-4 h-4" /> },
 ];
 
+const merchantNav: NavItem[] = [
+  { label: "Business Dashboard", href: "/merchant", icon: <Store className="w-4 h-4" /> },
+];
+
 const adminNav: NavItem[] = [
   { label: "Overview", href: "/admin", icon: <BarChart3 className="w-4 h-4" /> },
   { label: "Merchants", href: "/admin/businesses", icon: <Store className="w-4 h-4" /> },
@@ -63,8 +67,11 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
     );
   }
 
-  const navItems = user.role === "admin" ? adminNav : consumerNav;
-  const roleLabel = user.role === "admin" ? "Admin" : "Member";
+  // Navigation follows the section being viewed; a person can be a member,
+  // a business owner and an admin at the same time.
+  const section = location.startsWith("/admin") ? "admin" : location.startsWith("/merchant") ? "merchant" : "consumer";
+  const navItems = section === "admin" ? adminNav : section === "merchant" ? merchantNav : consumerNav;
+  const roleLabel = section === "admin" ? "Admin" : section === "merchant" ? "Business" : "Member";
 
   const initials = (user.name ?? user.email ?? "U").split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2);
 
@@ -92,7 +99,7 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
         <nav className="flex-1 px-3 py-4 overflow-y-auto">
           <ul className="space-y-0.5">
             {navItems.map((item) => {
-              const active = location === item.href || (item.href !== "/dashboard" && item.href !== "/business" && item.href !== "/admin" && location.startsWith(item.href));
+              const active = location === item.href || (item.href !== "/dashboard" && item.href !== "/merchant" && item.href !== "/admin" && location.startsWith(item.href));
               return (
                 <li key={item.href}>
                   <a
@@ -130,7 +137,17 @@ export default function AppLayout({ children, title }: AppLayoutProps) {
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              {user.role === "admin" && (
+              {user.consumer && section !== "consumer" && (
+                <DropdownMenuItem onClick={() => navigate("/dashboard")}>
+                  <CreditCard className="w-4 h-4 mr-2" /> My Rewards
+                </DropdownMenuItem>
+              )}
+              {user.merchants.length > 0 && section !== "merchant" && (
+                <DropdownMenuItem onClick={() => navigate("/merchant")}>
+                  <Store className="w-4 h-4 mr-2" /> My Business
+                </DropdownMenuItem>
+              )}
+              {user.isAdmin && section !== "admin" && (
                 <DropdownMenuItem onClick={() => navigate("/admin")}>
                   <Shield className="w-4 h-4 mr-2" /> Admin Panel
                 </DropdownMenuItem>
