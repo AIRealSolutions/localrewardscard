@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { appRouter } from "./routers";
-import type { TrpcContext } from "./_core/context";
-import type { AuthenticatedUser } from "./_core/auth";
+import { appRouter } from "./routers.js";
+import type { TrpcContext } from "./_core/context.js";
+import type { AuthenticatedUser } from "./_core/auth.js";
 
 function createAuthContext(): TrpcContext {
   const user: AuthenticatedUser = {
