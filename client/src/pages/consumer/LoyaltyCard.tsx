@@ -18,7 +18,7 @@ export default function ConsumerCard() {
   const { user } = useAuth();
   const [, navigate] = useLocation();
   const { data, isLoading } = trpc.consumer.getAvailableOffers.useQuery({ merchantId }, { enabled: !!merchantId });
-  const { data: accounts } = trpc.consumer.getMyCards.useQuery({ enabled: !!user?.member });
+  const { data: accounts } = trpc.consumer.getMyCards.useQuery(undefined, { enabled: !!user?.member });
   const accountData = accounts?.find(a => a.merchant?.id === merchantId);
   const merchant = accountData?.merchant;
 
